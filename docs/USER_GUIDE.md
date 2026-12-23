@@ -69,8 +69,7 @@ Choose a page background tone: Classic, Ocean, Forest, Sand or Plum.
 
 ### Background design
 
-Choose Solid, Soft glow, Grid or Dots. The pattern sits behind the workspace and is most visible around cards and empty
-areas.
+Choose Solid, Soft glow, Grid or Dots. The selected pattern appears in the page backdrop and across the top bar.
 
 ### Saving and resetting
 

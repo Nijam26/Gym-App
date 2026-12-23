@@ -54,7 +54,7 @@
   --radius-lg: 14px;
   --sidebar-w: 248px;
   --input-bg: #15181f;
-  --bg-pattern-line: rgba(255, 255, 255, 0.055);
+  --bg-pattern-line: rgba(255, 255, 255, 0.09);
 }
 
 [data-theme='light'] {
@@ -95,7 +95,7 @@
   --shadow-md: 0 18px 42px rgba(16, 24, 40, 0.16);
   --focus-ring: 0 0 0 3px rgba(132, 204, 22, 0.22);
   --input-bg: #ffffff;
-  --bg-pattern-line: rgba(15, 23, 42, 0.06);
+  --bg-pattern-line: rgba(15, 23, 42, 0.11);
 }
 
 /* Personal background tones ----------------------------------------------- */
@@ -142,8 +142,8 @@
 /* Personal background designs -------------------------------------------- */
 html[data-design='glow'] {
   --bg-pattern:
-    radial-gradient(900px 600px at 15% -5%, var(--accent-soft), transparent 60%),
-    radial-gradient(700px 500px at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 55%);
+    radial-gradient(900px 600px at 15% -5%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 60%),
+    radial-gradient(700px 500px at 100% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 55%);
   --bg-pattern-size: auto;
 }
 

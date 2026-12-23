@@ -454,7 +454,10 @@
   gap: 16px;
   height: 64px;
   padding: 0 28px;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--bg-pattern, none);
+  background-size: var(--bg-pattern-size, auto);
+  background-attachment: fixed;
   border-bottom: 1px solid var(--border);
 }
 
