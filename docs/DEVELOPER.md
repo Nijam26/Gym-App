@@ -350,10 +350,15 @@ The per-user appearance includes:
 - accent preset or custom accent;
 - background tone (`data-bg`);
 - background design (`data-design`).
+- sidebar tone preset or custom sidebar color.
 
 `src/lib/appearance.ts` contains the presets, storage normalisation, accent-derived CSS variables, and application/restore
 helpers. Accent presets other than the baseline Lime are applied as inline CSS variables on the document root. The base
 Lime accent uses the design tokens in `src/styles/tokens.css`.
+
+Sidebar presets provide separate dark and light values. `applyAppearance` sets the sidebar background plus contrast-aware
+sidebar text, muted, hover, active, border and avatar variables. Custom sidebar colors are checked for contrast
+automatically. The supporting fallback values live in `src/styles/tokens.css`.
 
 When the authenticated provider unmounts (sign-out or navigation to the login branch), it removes per-user accents and
 background attributes and restores the base theme. `useChartColors` reads the active appearance theme/accent so charts

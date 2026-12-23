@@ -4,6 +4,8 @@ export type AccentId = 'lime' | 'emerald' | 'sky' | 'violet' | 'rose' | 'amber' 
 export type AccentChoice = AccentId | 'custom';
 export type BackgroundId = 'default' | 'ocean' | 'forest' | 'sand' | 'plum';
 export type BackgroundDesign = 'solid' | 'glow' | 'grid' | 'dots';
+export type SidebarId = 'classic' | 'ocean' | 'forest' | 'sand' | 'plum';
+export type SidebarChoice = SidebarId | 'custom';
 
 export interface AppearanceSettings {
   theme: Theme;
@@ -11,9 +13,12 @@ export interface AppearanceSettings {
   customAccent: string;
   background: BackgroundId;
   design: BackgroundDesign;
+  sidebar: SidebarChoice;
+  customSidebar: string;
 }
 
 export const DEFAULT_CUSTOM_ACCENT = '#a3e635';
+export const DEFAULT_CUSTOM_SIDEBAR = '#191c23';
 
 export const ACCENT_PRESETS: Array<{ id: AccentId; label: string; color: string }> = [
   { id: 'lime', label: 'Lime', color: '#a3e635' },
@@ -40,9 +45,18 @@ export const DESIGN_PRESETS: Array<{ id: BackgroundDesign; label: string }> = [
   { id: 'dots', label: 'Dots' }
 ];
 
+export const SIDEBAR_PRESETS: Array<{ id: SidebarId; label: string; dark: string; light: string }> = [
+  { id: 'classic', label: 'Classic', dark: '#191c23', light: '#e8ebf0' },
+  { id: 'ocean', label: 'Ocean', dark: '#0e1b2c', light: '#e2edf7' },
+  { id: 'forest', label: 'Forest', dark: '#0d1c15', light: '#e2efe5' },
+  { id: 'sand', label: 'Sand', dark: '#1d1710', light: '#f1e7d8' },
+  { id: 'plum', label: 'Plum', dark: '#1c1127', light: '#f0e5f6' }
+];
+
 const ACCENT_IDS = new Set<string>(ACCENT_PRESETS.map((preset) => preset.id));
 const BACKGROUND_IDS = new Set<string>(BACKGROUND_PRESETS.map((preset) => preset.id));
 const DESIGN_IDS = new Set<string>(DESIGN_PRESETS.map((preset) => preset.id));
+const SIDEBAR_IDS = new Set<string>(SIDEBAR_PRESETS.map((preset) => preset.id));
 const STORAGE_PREFIX = 'gymflow.appearance.';
 const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
 const ACCENT_VARIABLES = [
@@ -53,6 +67,17 @@ const ACCENT_VARIABLES = [
   '--accent-text',
   '--focus-ring'
 ] as const;
+const SIDEBAR_VARIABLES = [
+  '--sidebar-bg',
+  '--sidebar-border',
+  '--sidebar-text',
+  '--sidebar-muted',
+  '--sidebar-hover',
+  '--sidebar-active',
+  '--sidebar-label',
+  '--sidebar-avatar-bg',
+  '--sidebar-avatar-border'
+] as const;
 
 export function defaultAppearance(theme: Theme): AppearanceSettings {
   return {
@@ -60,7 +85,9 @@ export function defaultAppearance(theme: Theme): AppearanceSettings {
     accent: 'lime',
     customAccent: DEFAULT_CUSTOM_ACCENT,
     background: 'default',
-    design: 'solid'
+    design: 'solid',
+    sidebar: 'classic',
+    customSidebar: DEFAULT_CUSTOM_SIDEBAR
   };
 }
 
@@ -90,13 +117,19 @@ export function normalizeAppearance(value: unknown, baseTheme: Theme): Appearanc
     typeof record.design === 'string' && DESIGN_IDS.has(record.design)
       ? (record.design as BackgroundDesign)
       : fallback.design;
+  const sidebar =
+    typeof record.sidebar === 'string' && (record.sidebar === 'custom' || SIDEBAR_IDS.has(record.sidebar))
+      ? (record.sidebar as SidebarChoice)
+      : fallback.sidebar;
 
   return {
     theme,
     accent,
     customAccent: normalizeHex(record.customAccent, fallback.customAccent),
     background,
-    design
+    design,
+    sidebar,
+    customSidebar: normalizeHex(record.customSidebar, fallback.customSidebar)
   };
 }
 
@@ -177,8 +210,40 @@ export function getAccentColor(settings: AppearanceSettings): string {
   return ACCENT_PRESETS.find((preset) => preset.id === settings.accent)?.color ?? DEFAULT_CUSTOM_ACCENT;
 }
 
+export function getSidebarColor(settings: AppearanceSettings): string {
+  if (settings.sidebar === 'custom') {
+    return normalizeHex(settings.customSidebar, DEFAULT_CUSTOM_SIDEBAR);
+  }
+  const preset = SIDEBAR_PRESETS.find((item) => item.id === settings.sidebar);
+  return preset ? preset[settings.theme] : SIDEBAR_PRESETS[0]?.[settings.theme] ?? DEFAULT_CUSTOM_SIDEBAR;
+}
+
 function clearAccentVariables(root: HTMLElement): void {
   for (const property of ACCENT_VARIABLES) root.style.removeProperty(property);
+}
+
+function clearSidebarVariables(root: HTMLElement): void {
+  for (const property of SIDEBAR_VARIABLES) root.style.removeProperty(property);
+}
+
+function readableSidebarText(background: string): string {
+  return contrastRatio(background, '#f5f5f5') >= contrastRatio(background, '#161a21') ? '#f5f5f5' : '#161a21';
+}
+
+function applySidebarVariables(root: HTMLElement, sidebarColor: string): void {
+  const text = readableSidebarText(sidebarColor);
+  const textRgb = hexToRgb(text);
+  root.style.setProperty('--sidebar-bg', sidebarColor);
+  root.style.setProperty('--sidebar-text', text);
+  root.style.setProperty('--sidebar-muted', mixHex(sidebarColor, text, 0.62));
+  root.style.setProperty('--sidebar-hover', mixHex(sidebarColor, text, 0.07));
+  root.style.setProperty('--sidebar-active', mixHex(sidebarColor, text, 0.13));
+  root.style.setProperty('--sidebar-label', mixHex(sidebarColor, text, 0.52));
+  root.style.setProperty('--sidebar-avatar-bg', mixHex(sidebarColor, text, 0.16));
+  if (textRgb) {
+    root.style.setProperty('--sidebar-border', `rgba(${textRgb.join(', ')}, 0.1)`);
+    root.style.setProperty('--sidebar-avatar-border', `rgba(${textRgb.join(', ')}, 0.12)`);
+  }
 }
 
 function applyAccentVariables(root: HTMLElement, accent: string, theme: Theme): void {
@@ -210,6 +275,8 @@ export function applyAppearance(settings: AppearanceSettings): void {
 
   if (settings.accent === 'lime') clearAccentVariables(root);
   else applyAccentVariables(root, getAccentColor(settings), settings.theme);
+
+  applySidebarVariables(root, getSidebarColor(settings));
 }
 
 export function restoreBaseAppearance(baseTheme: Theme): void {
@@ -220,4 +287,5 @@ export function restoreBaseAppearance(baseTheme: Theme): void {
   root.removeAttribute('data-bg');
   root.removeAttribute('data-design');
   clearAccentVariables(root);
+  clearSidebarVariables(root);
 }

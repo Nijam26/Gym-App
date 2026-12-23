@@ -327,7 +327,7 @@
 
 .nav-link:hover {
   background: var(--sidebar-hover);
-  color: #f2f4f7;
+  color: var(--sidebar-text);
 }
 
 .nav-link--button {
@@ -340,8 +340,8 @@
 
 .nav-link--active {
   background: var(--sidebar-active);
-  border-color: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
+  border-color: var(--sidebar-border);
+  color: var(--sidebar-text);
   font-weight: 600;
 }
 
@@ -374,7 +374,7 @@
   gap: 7px;
   padding: 0 4px;
   font-size: 10.5px;
-  color: #7e8795;
+  color: var(--sidebar-muted);
 }
 
 .sidebar__status-dot {
@@ -393,9 +393,9 @@
 }
 
 .avatar--sidebar {
-  background: #2a303a;
-  border-color: rgba(255, 255, 255, 0.07);
-  color: #f8fafc;
+  background: var(--sidebar-avatar-bg);
+  border-color: var(--sidebar-avatar-border);
+  color: var(--sidebar-text);
 }
 
 .sidebar__user-text {
@@ -409,7 +409,7 @@
 .sidebar__user-name {
   font-size: 12.5px;
   font-weight: 600;
-  color: #f5f5f5;
+  color: var(--sidebar-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -418,20 +418,20 @@
 .sidebar__user-role {
   margin-top: 2px;
   font-size: 10.5px;
-  color: #88919e;
+  color: var(--sidebar-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sidebar__logout {
-  color: #8c95a3;
+  color: var(--sidebar-muted);
   flex-shrink: 0;
 }
 
 .sidebar__logout:hover {
   background: var(--sidebar-hover);
-  color: #ffffff;
+  color: var(--sidebar-text);
 }
 
 .sidebar-scrim {

@@ -71,6 +71,11 @@ Choose a page background tone: Classic, Ocean, Forest, Sand or Plum.
 
 Choose Solid, Soft glow, Grid or Dots. The selected pattern appears in the page backdrop and across the top bar.
 
+### Sidebar color
+
+Choose Classic, Ocean, Forest, Sand, Plum or a custom color. Preset sidebar colors adapt to Dark/Light mode; a custom
+color stays the same in both modes. Text, icons, hover states and borders adjust automatically for contrast.
+
 ### Saving and resetting
 
 Changes apply immediately. Click **Reset** to return to the default look, or **Done** to close the drawer.
