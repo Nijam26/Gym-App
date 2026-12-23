@@ -7,8 +7,8 @@ import {
   getRenewalStartDate,
   getSubscriptionEffectiveStatus,
   pickCurrentSubscription
-} from '../src/shared/membership';
-import { formatMoney, parseTakaToPaisa, paisaToTakaInput } from '../src/shared/money';
+} from '../shared/membership';
+import { formatMoney, parseTakaToPaisa, paisaToTakaInput } from '../shared/money';
 
 describe('membership calculations', () => {
   it('includes the start day when calculating an inclusive end date', () => {

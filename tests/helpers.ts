@@ -1,7 +1,7 @@
-import { setupOwner } from '../src/main/services/auth.service';
-import { createPlan } from '../src/main/services/plan.service';
-import { getDb } from '../src/main/database/connection';
-import type { MembershipPlan, SessionUser } from '../src/shared/types';
+import { setupOwner } from '../server/services/auth.service';
+import { createPlan } from '../server/services/plan.service';
+import { getDb } from '../server/database/connection';
+import type { MembershipPlan, SessionUser } from '../shared/types';
 
 export const OWNER_INPUT = {
   gymName: 'Test Strength Club',

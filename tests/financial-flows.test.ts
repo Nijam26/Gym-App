@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeDatabase, openDatabase } from '../src/main/database/connection';
+import { closeDatabase, openDatabase } from '../server/database/connection';
 import { createOwner, createTestPlan } from './helpers';
-import { createMember, getMemberDetail } from '../src/main/services/member.service';
-import { createSubscription, suspendSubscription, resumeSubscription, cancelSubscription } from '../src/main/services/subscription.service';
-import { createPayment, listPayments } from '../src/main/services/payment.service';
-import { checkIn, checkOut } from '../src/main/services/attendance.service';
-import { getDashboardData, getReportData } from '../src/main/services/report.service';
-import { addDaysToDate, todayISO } from '../src/shared/dates';
-import { calculateEndDate } from '../src/shared/membership';
-import type { MemberDetail, SessionUser } from '../src/shared/types';
+import { createMember, getMemberDetail } from '../server/services/member.service';
+import { createSubscription, suspendSubscription, resumeSubscription, cancelSubscription } from '../server/services/subscription.service';
+import { createPayment, listPayments } from '../server/services/payment.service';
+import { checkIn, checkOut } from '../server/services/attendance.service';
+import { getDashboardData, getReportData } from '../server/services/report.service';
+import { addDaysToDate, todayISO } from '../shared/dates';
+import { calculateEndDate } from '../shared/membership';
+import type { MemberDetail, SessionUser } from '../shared/types';
 
 let owner: SessionUser;
 

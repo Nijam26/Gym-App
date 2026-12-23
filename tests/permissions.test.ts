@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_PERMISSIONS, normalizePermissions, hasPermission, hasAnyPermission } from '../src/shared/permissions';
+import { ALL_PERMISSIONS, normalizePermissions, hasPermission, hasAnyPermission } from '../shared/permissions';
 
 describe('permission helpers', () => {
   it('honours wildcard access and individual permissions', () => {

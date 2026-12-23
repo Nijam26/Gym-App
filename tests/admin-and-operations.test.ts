@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { closeDatabase, openDatabase } from '../src/main/database/connection';
+import { closeDatabase, openDatabase } from '../server/database/connection';
 import { createOwner, createTestPlan } from './helpers';
-import { createMember, getMemberDetail, removeMemberPhoto, setMemberPhoto } from '../src/main/services/member.service';
-import { createSubscription } from '../src/main/services/subscription.service';
-import { createPayment, listPayments } from '../src/main/services/payment.service';
+import { createMember, getMemberDetail, removeMemberPhoto, setMemberPhoto } from '../server/services/member.service';
+import { createSubscription } from '../server/services/subscription.service';
+import { createPayment, listPayments } from '../server/services/payment.service';
 import {
   createRole,
   createUser,
@@ -12,14 +12,14 @@ import {
   listUsers,
   updateRole,
   updateUser
-} from '../src/main/services/admin.service';
-import { createExpense, deleteExpense, listExpenseCategories, listExpenses, updateExpense } from '../src/main/services/expense.service';
-import { createStaff, listSalaryPayments, paySalary, updateStaff } from '../src/main/services/staff.service';
-import { addEquipmentMaintenance, createEquipment, listEquipment } from '../src/main/services/equipment.service';
-import { getDashboardData, getReportData } from '../src/main/services/report.service';
-import { getRenewalStartDate } from '../src/shared/membership';
-import { addDaysToDate, todayISO } from '../src/shared/dates';
-import type { SessionUser } from '../src/shared/types';
+} from '../server/services/admin.service';
+import { createExpense, deleteExpense, listExpenseCategories, listExpenses, updateExpense } from '../server/services/expense.service';
+import { createStaff, listSalaryPayments, paySalary, updateStaff } from '../server/services/staff.service';
+import { addEquipmentMaintenance, createEquipment, listEquipment } from '../server/services/equipment.service';
+import { getDashboardData, getReportData } from '../server/services/report.service';
+import { getRenewalStartDate } from '../shared/membership';
+import { addDaysToDate, todayISO } from '../shared/dates';
+import type { SessionUser } from '../shared/types';
 
 let owner: SessionUser;
 

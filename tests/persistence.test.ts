@@ -2,10 +2,10 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { closeDatabase, openDatabase } from '../src/main/database/connection';
+import { closeDatabase, openDatabase } from '../server/database/connection';
 import { createOwner, createTestPlan } from './helpers';
-import { createMember, listMembers } from '../src/main/services/member.service';
-import { createSubscription, listSubscriptions } from '../src/main/services/subscription.service';
+import { createMember, listMembers } from '../server/services/member.service';
+import { createSubscription, listSubscriptions } from '../server/services/subscription.service';
 
 let directory = '';
 

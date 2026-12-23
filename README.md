@@ -1,212 +1,246 @@
 # GYMFlow
 
-GYMFlow is an offline-first gym management desktop application built from the specification in
-[`Gym App Planning.pdf`](Gym%20App%20Planning.pdf). It is designed for a **single gym on one Windows PC**, with the
-database and all business logic running locally through Electron and SQLite.
+GYMFlow is a **local-first gym management web application** for memberships, payments, attendance, staff, expenses,
+equipment and reports. It combines a React/Vite browser interface with a small Node.js + Express API and a SQLite
+database that stays on your computer.
 
-There are no demo accounts and no hard-coded production statistics. The first launch walks through setup, creates the
-owner account, and optionally adds four editable starter plans.
+The GitHub repository contains the source code. GYMFlow is **not a hosted website** — run it locally with Node.js as
+shown below.
 
-## What is included
+> **Your data stays local.** The SQLite database, uploaded member photos, backups and generated build output are not
+> committed to Git. The demo database is optional and is created with a command.
 
-| Area | Implemented |
+## Quick start
+
+### Requirements
+
+- Node.js **22.12 or newer**
+- npm (included with Node.js)
+- A modern browser (Chrome, Edge, Firefox or Safari)
+
+### Run from a fresh clone
+
+In PowerShell:
+
+```powershell
+git clone https://github.com/Nijam26/Gym-App.git
+cd Gym-App
+npm install
+npm run seed:demo
+npm run dev
+```
+
+`npm run dev` builds the React client and local API, starts the app at
+[http://localhost:5173/](http://localhost:5173/), and opens your default browser.
+
+If the browser does not open automatically, open `http://localhost:5173/` yourself.
+
+**Keep the terminal window open while using GYMFlow.** Press `Ctrl+C` to stop it.
+
+If you already have a local copy:
+
+```powershell
+cd "path\to\Gym App"
+npm install
+npm run dev
+```
+
+For step-by-step setup, port options, environment variables and troubleshooting, see
+[docs/SETUP.md](docs/SETUP.md).
+
+## Demo data
+
+`npm run seed:demo` adds a realistic sample dataset to an empty database: 43 members (36 active, 2 suspended,
+3 expired, 2 without a plan), memberships, partial and full payments, attendance history, trainers, staff salaries,
+expenses, equipment, maintenance records and audit history. It also creates the plan set and these logins:
+
+| Role | Username | Password | Best for |
+| --- | --- | --- | --- |
+| Owner | `owner` | `demo1234` | Full access, users, roles, backup and restore |
+| Manager | `manager` | `demo1234` | Day-to-day operations and reports |
+| Receptionist | `reception` | `demo1234` | Front-desk workflows |
+| Accountant | `accounts` | `demo1234` | Payments, expenses and financial reports |
+
+The Owner account is required to create other users and change roles. Each account is a real application user with
+permission checks, not a cosmetic switcher.
+
+Useful commands:
+
+```powershell
+# Add demo data to an empty database, preserving an existing owner account
+npm run seed:demo
+
+# Erase the current database and rebuild a fresh demo database
+npm run seed:demo:reset
+```
+
+Stop the app before running either seeding command. **`seed:demo:reset` deletes the current local database.**
+
+If you start with an empty database and skip the demo seed, the first launch shows the in-browser setup screen where
+you create the gym and owner account. There is no hard-coded login until you create one.
+
+## Features
+
+| Area | What it does |
 | --- | --- |
-| Dashboard | Active members, today's attendance, today's actual cash collection, outstanding dues, collected-vs-sold trend, membership growth, upcoming expiries, recent payments and today's attendance — all from SQLite queries |
-| Members | Registration, editing, member ID generation, search by name / ID / phone / email, status and sort filters, pagination, CSV export, profile photo, emergency contact, notes, and member history |
-| Membership plans | Monthly, quarterly, half-yearly, annual and custom-day durations; prices; registration fees; active/inactive plans; sale-time discounts |
-| Subscriptions | Start, renew, suspend, resume and cancel; overlapping-date protection; price snapshots; separate upcoming periods; complete history |
-| Payments | Partial payments, installments, outstanding dues, multiple allocation support in the data model, cash/card/bank/mobile methods, references, idempotent submissions, printable receipts |
-| Attendance | Fast member lookup, check-in, optional check-out, one visit per member per day, validity warnings for expired/suspended/upcoming/no-plan members, date-range history |
-| Trainers | Profiles, weekly schedules, assigned members, member unassignment |
-| Staff | Staff records, monthly salary payments, duplicate-month protection, automatic salary expense |
-| Expenses | Categories with activate/deactivate, manual expenses, linked salary and equipment-maintenance expenses, filters, totals |
-| Equipment | Asset registry, condition, purchase details, maintenance interval, service history, automatic maintenance expense |
-| Reports | Cash flow, collections, membership value sold, expenses, profit/loss (net cash flow), payment-method and expense-category breakdowns, membership growth, upcoming expiries, outstanding dues, attendance — over selectable date ranges and presets |
-| Settings | Gym information, receipt prefix/footer, expiry reminder window, user accounts, roles and permissions, database backup, restore with safety copy, audit log |
-| Auth & security | First-run owner setup, bcrypt password hashing, session-aware role permissions enforced in the main process, Zod validation on every IPC input, CSP, navigation restrictions, context isolation with renderer sandboxing |
+| Dashboard | Active members, today's attendance, actual cash collected today, outstanding dues, collected-vs-sold trend, membership growth, expiring memberships, recent payments and today's visits |
+| Members | Registration, editing, generated member IDs, search by name / ID / phone / email, filters, pagination, photos, emergency contacts, notes, membership/payment/attendance history and CSV export |
+| Membership plans | Editable durations, prices and registration fees; active/inactive plans; sale-time discounts |
+| Memberships | Start, renew, suspend, resume and cancel; overlap protection; price snapshots; upcoming periods and history |
+| Payments | Partial payments, installments, allocations across memberships, cash/card/bank/mobile methods, references, idempotent submissions and printable receipts |
+| Attendance | Fast check-in/check-out, one visit per member per day, membership warnings and date-range history |
+| Trainers | Profiles, weekly schedules, assigned members and unassignment |
+| Staff | Staff records, salary payments, duplicate-month protection and automatic linked expenses |
+| Expenses | Categories, manual expenses, linked payroll/maintenance costs, filters and totals |
+| Equipment | Asset registry, condition, purchase details, service intervals, maintenance history and linked expenses |
+| Reports | Cash flow, collections, membership value sold, expenses, profit/loss, methods, categories, growth, expiries, dues and attendance |
+| Reports date range | Single-calendar range picker with quick presets, month navigation, single-day selection and a two-year limit |
+| Appearance | Personal dark/light mode, preset or custom accent colour, page background tone and background design, saved per user in the browser |
+| Settings | Gym details, receipt prefix/footer, reminder window, users, roles/permissions, backup/restore and audit log |
+| Security | First-run owner setup, bcrypt passwords, HttpOnly session cookies, permission checks in the API, Zod validation, audit logging, strict CSP and localhost-only binding |
 
-The visual language follows the blueprint: charcoal surfaces, restrained lime accent, Inter typography, Lucide icons,
-flat surfaces, consistent cards, tables, drawers and empty/loading/error states. Dark is the default; a light theme is
-available from the top bar and is remembered per installation.
+The Reports date picker uses **one calendar** for both the From and To dates. Click a start date, then an end date;
+hover to preview the range. Clicking the same date twice selects one day.
 
 ## Architecture
 
-```text
-React renderer (src/renderer)
-  React Router · React Hook Form + Zod · Recharts · CSS
-            │
-            │  window.gymflow (typed, restricted methods only)
-            ▼
-Electron preload (src/preload/index.ts)
-  contextBridge · no Node.js or raw IPC exposed
-            │
-            ▼
-Electron main process (src/main)
-  IPC handlers → Zod validation → permission check → services → better-sqlite3
-            │
-            ▼
-gymflow.db (WAL mode, foreign keys, migrations, backup API)
-```
-
-- `src/shared` holds domain types, permissions, money/date helpers, membership calculation rules and Zod request
-  schemas shared by main and renderer.
-- `src/main/database` owns the connection, versioned migrations, seeding of default roles/categories/settings and the
-  audit helper.
-- `src/main/services` contains the business logic and SQL. Renderer components never calculate money outcomes or
-  access SQLite directly.
-- The main process keeps the current session in memory; the renderer only receives a plain user object and calls
-  allow-listed preload methods.
-
-### Data model highlights
-
-- Memberships and payments are normalized and separated. A payment is linked to one or more membership allocations.
-- Money is stored as integer **paisa**; the UI displays BDT with the `৳` symbol.
-- Business dates are `YYYY-MM-DD`; timestamps are ISO 8601 UTC.
-- Plan price, registration fee, discount and total payable are snapshotted at sale time. Later plan edits do not
-  rewrite history.
-- Subscription effective status is derived, not faked: `cancelled` → `suspended` → `upcoming` → `expired` → `active`.
-  Suspension deliberately takes precedence over expiry.
-- Member lifecycle is derived from their subscriptions and is never stored as a stale column.
-- Member photos are resized in the main process and stored as BLOBs in the database, so database backups include them.
-- Payment submissions and membership sales with an initial payment use idempotency keys and database transactions.
-- Payroll and equipment maintenance create matching `expenses` rows in the same transaction, labeled with a link to
-  their source so the same cost cannot be edited or deleted in two places.
-
-### Membership rules implemented
-
-- A 30-day plan starting on 1 January covers 1–30 January inclusive. Duration and start date decide the end date.
-- A member cannot hold overlapping non-cancelled memberships. Renewals default to the day after the current period.
-- Memberships with outstanding dues cannot be cancelled. Dues can be settled first; history is kept afterwards.
-- A suspended membership cannot be treated as expired, even after its original end date.
-- Initial payments and membership sales commit atomically: if payment creation fails, the membership is not created.
-- Only **cash actually received** counts toward today's collection. The value sold is tracked separately in reports.
-- Check-in is allowed once per member per day. Expired/suspended/upcoming/no-plan members can still be checked in with
-  a clear warning; the warning is also returned by the API.
-
-## Getting started
-
-The prebuilt app does not need Node or pnpm — run `release\win-unpacked\GYMFlow.exe`.
-
-For development you need:
-
-- Node.js 22.12 or newer (the bundled runtime here was Node 24)
-- pnpm 10/11 (or use `npm run …`, which works with the installed npm)
-- Windows for the NSIS installer build
-
-If `pnpm` is not recognised in PowerShell, install it once with:
-
-```powershell
-npm install -g pnpm
-```
-
-Then close and reopen PowerShell. The dependency tree is already installed in this workspace, so `npm run dev`,
-`npm run build` and `npm run package` also work directly with npm.
-
-```powershell
-pnpm install
-pnpm dev          # start Electron with the Vite renderer
-pnpm build        # type-check and build main, preload and renderer
-pnpm start        # run the built app
-```
-
-If a native dependency was skipped by pnpm's build approval policy, run `pnpm approve-builds` once or reinstall with
-`pnpm install`. The repository's `pnpm-workspace.yaml` already allows the build scripts needed by Electron,
-better-sqlite3, esbuild and electron-winstaller.
-
-### First run
-
-1. Enter the gym name, owner name, username and a password.
-2. Leave “Start with four editable membership plans” enabled to get starter monthly, 3-month, 6-month and annual plans,
-   or disable it and build plans from scratch.
-3. Sign in. From there, add a member, open their profile and use **Start membership**.
-
-The first-run flow creates the Owner role's account. There is no built-in default password.
-
-## Data, backup and restore
-
-On a normal installed copy the database lives under Electron's user-data folder, typically:
+A browser cannot open a SQLite database file directly, so GYMFlow runs a small API on the same computer:
 
 ```text
-%APPDATA%\GYMFlow\gymflow.db
+Browser: React 19 + Vite build
+  └─ fetch("/api/rpc")
+        │
+        ▼
+Node.js: Express 5 API (server/)
+  └─ session cookie → permission check → Zod validation → services
+        │
+        ▼
+SQLite: data/gymflow.db (better-sqlite3, WAL mode, foreign keys, migrations)
 ```
 
-The app writes WAL files next to the database. The **Settings → Backup & restore** page shows the live path and size.
-Backups are complete SQLite copies created through better-sqlite3's backup API. Restoring validates the file,
-keeps a safety copy of the current database in the `backups` folder, replaces the live database, then requires a fresh
-sign-in.
+- The API is the only code that touches SQLite.
+- Every RPC checks the signed-in user's permissions on the server.
+- The server listens only on `127.0.0.1`.
+- No external network services, fonts or CDNs are required at runtime.
+- The browser bundle uses a strict Content Security Policy without `'unsafe-eval'`. Zod runs in eval-free interpreter
+  mode so form validation works under that policy.
 
-Environment overrides useful for testing or advanced deployments:
+See [docs/DEVELOPER.md](docs/DEVELOPER.md) for the detailed architecture, API protocol, database model and testing
+strategy.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Build the client and server, serve at `http://localhost:5173`, and open the browser |
+| `npm run build` | Type-check, build the React client into `dist/`, and build the server into `server-dist/` |
+| `npm start` | Start the already-built app and open the browser |
+| `npm run preview` | Build, then start the production build |
+| `npm run typecheck` | Type-check client, server, shared code and tests |
+| `npm test` | Run the Vitest suite |
+| `npm run test:watch` | Run Vitest in watch mode |
+| `npm run seed:demo` | Add demo data to an empty database |
+| `npm run seed:demo:reset` | Delete the current database and create fresh demo data |
+
+If port `5173` is already in use, stop the other process or choose another port:
+
+```powershell
+$env:PORT=5174
+npm run dev
+```
+
+## Data and backups
+
+The default database is:
+
+```text
+data/gymflow.db
+```
+
+The `data/` folder is created on first run and is ignored by Git. Runtime environment options:
 
 | Variable | Purpose |
 | --- | --- |
-| `GYMFLOW_DATA_DIR` | Override Electron's user-data directory |
-| `GYMFLOW_DB_PATH` | Override the SQLite file path |
+| `GYMFLOW_DATA_DIR` | Folder for the SQLite database and backups |
+| `GYMFLOW_DB_PATH` | Exact path for the SQLite file |
+| `GYMFLOW_NO_OPEN=1` | Do not open a browser automatically |
 
-## Security notes
+Backups are created from **Settings → Backup & restore**. The browser downloads a complete `.db` backup file. Restoring
+asks for a `.db` backup, keeps a safety copy of the current database in `data/backups/`, restores the file, and requires
+a fresh sign-in.
 
-- `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` for the renderer.
-- Preload exposes a narrow typed API; it does not expose `ipcRenderer`, Node modules or filesystem access.
-- Every business IPC channel checks the sign-in session and the required permission. Permissions are re-read from the
-  database on each call, so role changes take effect without a restart.
-- All request payloads are parsed with Zod in the main process.
-- A Content-Security-Policy is set in `index.html`; new windows are denied and navigation is restricted.
-- Payments and allocations use database transactions, idempotency keys and due-amount checks.
-- Deactivation of the last active full-access account and self-deactivation are blocked.
-- Passwords are hashed with bcrypt. No password is written to audit details.
+If an old GYMFlow Electron database exists at `%APPDATA%\GYMFlow\gymflow.db` and the new local database does not, the
+server imports it on first launch.
+
+Member photos are uploaded from the browser, resized there, stored as SQLite BLOBs and therefore included in database
+backups.
+
+## Project structure
+
+```text
+index.html                 Vite HTML entry and CSP policy
+public/                    favicon and static assets
+src/                       React client
+  components/              reusable UI plus feature drawers and dialogs
+  context/                 auth, theme, appearance and toast providers
+  hooks/                   async loading and debounce helpers
+  lib/                     API bridge, formatting, charts, appearance and Zod config
+  pages/                   Dashboard, Members, Plans, Memberships, Attendance,
+                           Payments, Trainers & Staff, Expenses, Equipment, Reports, Settings
+  styles/                  tokens and layered CSS
+server/                    Node/Express API and SQLite services
+  database/                connection, migrations and seed helpers
+  services/                business logic and SQL
+  api.ts                   RPC endpoints, sessions, CSV/backup routes
+  index.ts                 server entry, static hosting and browser launch
+  demo.ts                  optional demo-data generator
+shared/                    types, permissions, money/date logic, business rules, Zod schemas
+tests/                     Vitest unit and database integration tests
+docs/                      setup, user and developer guides
+data/                      runtime database and backups (ignored by Git)
+```
+
+## Documentation
+
+Start at [docs/README.md](docs/README.md):
+
+- [Setup guide](docs/SETUP.md) — install, first run, demo data, data folder, environment options, troubleshooting
+- [User guide](docs/USER_GUIDE.md) — every screen, workflow, permissions, reports, appearance and backups
+- [Developer guide](docs/DEVELOPER.md) — architecture, API, database, shared rules, testing, CSP and Git workflow
+
+The original planning document is [Gym App Planning.pdf](Gym%20App%20Planning.pdf).
 
 ## Testing
 
 ```powershell
-pnpm test
-pnpm typecheck
-pnpm build
+npm run typecheck
+npm test
+npm run build
 ```
 
-The Vitest suite covers:
+The 35 tests cover membership date math and lifecycle, sales with partial payments, payment allocation and due limits,
+idempotency, renewals, suspension/cancellation, attendance, actual-cash reporting, persistence, backup/restore, member
+photos, users/roles, last-owner protection, expense/payroll/maintenance linkage, personal appearance preferences and
+CSP-safe Zod validation.
 
-- membership date math, lifecycle states, renewal dates, discounts, balances and money parsing;
-- sales with initial payments, retries/idempotency, overlapping memberships, renewals, allocation across memberships,
-  due limits, suspension/resume/cancel and price snapshots;
-- attendance duplicate protection, check-out and expired-member warnings;
-- actual-cash versus value-sold reporting;
-- database persistence across restarts;
-- member photos, permissions, role/user management, last-owner protection;
-- expense, payroll and equipment-maintenance linkage;
-- database backup and restore.
+## Known limitations and roadmap
 
-An end-to-end script is included for a real desktop session:
+This version is intentionally single-computer and local-first. Not included yet:
 
-```powershell
-pnpm test:e2e
-```
-
-It launches the built Electron app with an isolated data directory under `.e2e/` and walks through setup, a member,
-membership with a partial payment, receipt, attendance, expense, equipment maintenance, trainer assignment, salary,
-reports, users/roles, sign-out and an app restart. In a restricted CI/sandbox that cannot start Electron's own sandbox,
-set `GYMFLOW_E2E_NO_SANDBOX=1` for that test run only.
-
-## Packaging
-
-```powershell
-pnpm package      # Windows NSIS installer in release/
-pnpm package:dir  # unpacked app directory for inspection
-```
-
-The Electron Builder configuration includes the app icon (`build/icon.ico`), NSIS options, and unpacks
-better-sqlite3's native binary from the ASAR. The app's icon is generated by `scripts/make-icon.py`.
-
-## Scope and deferred items
-
-This version deliberately chooses the blueprint's **single-computer, local-first** architecture. It does not attempt
-multi-computer sharing, a member mobile app or an online payment gateway. The following blueprint items are left for a
-later phase:
-
-- payment refund / adjustment UI (payments themselves are append-only and never deleted);
+- refund/adjustment UI (payments are append-only and never deleted);
 - QR-code attendance;
-- SMS/WhatsApp reminders and email notifications;
-- trainer appointments and optional trainer commissions;
-- multi-branch support and a central synchronization API;
-- member self-service portal and online payments.
+- SMS/WhatsApp/email reminders;
+- trainer appointments and commission tracking;
+- multi-branch support and central synchronization;
+- member self-service portal and online payments;
+- server-side synchronization of appearance preferences across browsers.
 
-If the gym later needs multiple reception computers sharing data, add a central API server instead of sharing the
-SQLite file over a network.
+For multiple reception computers, use a central API server instead of sharing the SQLite file over a network. The local
+API is designed for `127.0.0.1` and is not hardened as a public internet service.
+
+## Repository
+
+GitHub: <https://github.com/Nijam26/Gym-App>
+
+The database and build output are excluded from the repository. After cloning, run `npm install` and either
+`npm run seed:demo` for the sample dataset or `npm run dev` to start with the first-run setup screen.

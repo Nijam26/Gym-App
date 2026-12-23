@@ -1,0 +1,9 @@
+# Keep document and image assets byte-for-byte intact on Windows.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

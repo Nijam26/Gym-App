@@ -2,24 +2,31 @@
   "name": "gymflow",
   "version": "1.0.0",
   "private": true,
-  "description": "GYMFlow — offline-first gym management desktop application",
-  "main": "./out/main/index.js",
+  "description": "GYMFlow — local-first gym management web application",
   "author": "GYMFlow",
   "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nijam26/Gym-App.git"
+  },
+  "homepage": "https://github.com/Nijam26/Gym-App#readme",
+  "bugs": {
+    "url": "https://github.com/Nijam26/Gym-App/issues"
+  },
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "electron-vite dev",
-    "start": "electron-vite preview",
-    "build": "npm run typecheck && electron-vite build",
+    "dev": "npm run build && node server-dist/index.mjs --open",
+    "build": "npm run typecheck && vite build && npm run build:server",
+    "build:server": "vite build --config vite.server.config.mts",
+    "start": "node server-dist/index.mjs --open",
+    "preview": "npm run build && npm run start",
+    "seed:demo": "npm run build:server && node server-dist/index.mjs --seed-demo",
+    "seed:demo:reset": "npm run build:server && node server-dist/index.mjs --seed-demo --force",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "test:e2e": "node scripts/e2e.mjs",
-    "rebuild": "electron-builder install-app-deps",
-    "package": "npm run build && electron-builder --win nsis",
-    "package:dir": "npm run build && electron-builder --dir"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
@@ -27,6 +34,7 @@
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
     "date-fns": "^4.4.0",
+    "express": "^5.3.0",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -37,14 +45,11 @@
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
+    "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "electron": "^45.8.2",
-    "electron-builder": "^26.18.0",
-    "electron-vite": "^6.0.0",
-    "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"

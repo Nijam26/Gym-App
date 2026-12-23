@@ -11,16 +11,16 @@
     "skipLibCheck": true,
     "types": ["node"],
     "paths": {
-      "@shared/*": ["./src/shared/*"]
+      "@shared/*": ["./shared/*"]
     },
     "noEmit": true
   },
   "include": [
-    "electron.vite.config.ts",
+    "vite.config.mts",
+    "vite.server.config.mts",
     "vitest.config.mts",
-    "src/main/**/*.ts",
-    "src/preload/**/*.ts",
-    "src/shared/**/*.ts",
+    "server/**/*.ts",
+    "shared/**/*.ts",
     "tests/**/*.ts"
   ]
 }
