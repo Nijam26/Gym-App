@@ -3,6 +3,7 @@ import type { Theme } from './theme';
 export type AccentId = 'lime' | 'emerald' | 'sky' | 'violet' | 'rose' | 'amber' | 'teal';
 export type AccentChoice = AccentId | 'custom';
 export type BackgroundId = 'default' | 'ocean' | 'forest' | 'sand' | 'plum';
+export type BackgroundChoice = BackgroundId | 'custom';
 export type BackgroundDesign = 'solid' | 'glow' | 'grid' | 'dots';
 export type SidebarId = 'classic' | 'ocean' | 'forest' | 'sand' | 'plum';
 export type SidebarChoice = SidebarId | 'custom';
@@ -11,13 +12,15 @@ export interface AppearanceSettings {
   theme: Theme;
   accent: AccentChoice;
   customAccent: string;
-  background: BackgroundId;
+  background: BackgroundChoice;
+  customBackground: string;
   design: BackgroundDesign;
   sidebar: SidebarChoice;
   customSidebar: string;
 }
 
 export const DEFAULT_CUSTOM_ACCENT = '#a3e635';
+export const DEFAULT_CUSTOM_BACKGROUND = '#111318';
 export const DEFAULT_CUSTOM_SIDEBAR = '#191c23';
 
 export const ACCENT_PRESETS: Array<{ id: AccentId; label: string; color: string }> = [
@@ -78,6 +81,13 @@ const SIDEBAR_VARIABLES = [
   '--sidebar-avatar-bg',
   '--sidebar-avatar-border'
 ] as const;
+const PAGE_VARIABLES = [
+  '--page-text',
+  '--page-text-2',
+  '--page-text-3',
+  '--page-border',
+  '--bg-pattern-line'
+] as const;
 
 export function defaultAppearance(theme: Theme): AppearanceSettings {
   return {
@@ -85,6 +95,7 @@ export function defaultAppearance(theme: Theme): AppearanceSettings {
     accent: 'lime',
     customAccent: DEFAULT_CUSTOM_ACCENT,
     background: 'default',
+    customBackground: DEFAULT_CUSTOM_BACKGROUND,
     design: 'solid',
     sidebar: 'classic',
     customSidebar: DEFAULT_CUSTOM_SIDEBAR
@@ -109,9 +120,10 @@ export function normalizeAppearance(value: unknown, baseTheme: Theme): Appearanc
     typeof record.accent === 'string' && (record.accent === 'custom' || ACCENT_IDS.has(record.accent))
       ? (record.accent as AccentChoice)
       : fallback.accent;
-  const background =
-    typeof record.background === 'string' && BACKGROUND_IDS.has(record.background)
-      ? (record.background as BackgroundId)
+  const background: BackgroundChoice =
+    typeof record.background === 'string' &&
+    (record.background === 'custom' || BACKGROUND_IDS.has(record.background))
+      ? (record.background as BackgroundChoice)
       : fallback.background;
   const design =
     typeof record.design === 'string' && DESIGN_IDS.has(record.design)
@@ -127,6 +139,7 @@ export function normalizeAppearance(value: unknown, baseTheme: Theme): Appearanc
     accent,
     customAccent: normalizeHex(record.customAccent, fallback.customAccent),
     background,
+    customBackground: normalizeHex(record.customBackground, fallback.customBackground),
     design,
     sidebar,
     customSidebar: normalizeHex(record.customSidebar, fallback.customSidebar)
@@ -218,12 +231,24 @@ export function getSidebarColor(settings: AppearanceSettings): string {
   return preset ? preset[settings.theme] : SIDEBAR_PRESETS[0]?.[settings.theme] ?? DEFAULT_CUSTOM_SIDEBAR;
 }
 
+export function getBackgroundColor(settings: AppearanceSettings): string {
+  if (settings.background === 'custom') {
+    return normalizeHex(settings.customBackground, DEFAULT_CUSTOM_BACKGROUND);
+  }
+  const preset = BACKGROUND_PRESETS.find((item) => item.id === settings.background);
+  return preset ? preset[settings.theme] : DEFAULT_CUSTOM_BACKGROUND;
+}
+
 function clearAccentVariables(root: HTMLElement): void {
   for (const property of ACCENT_VARIABLES) root.style.removeProperty(property);
 }
 
 function clearSidebarVariables(root: HTMLElement): void {
   for (const property of SIDEBAR_VARIABLES) root.style.removeProperty(property);
+}
+
+function clearPageVariables(root: HTMLElement): void {
+  for (const property of PAGE_VARIABLES) root.style.removeProperty(property);
 }
 
 function readableSidebarText(background: string): string {
@@ -243,6 +268,18 @@ function applySidebarVariables(root: HTMLElement, sidebarColor: string): void {
   if (textRgb) {
     root.style.setProperty('--sidebar-border', `rgba(${textRgb.join(', ')}, 0.1)`);
     root.style.setProperty('--sidebar-avatar-border', `rgba(${textRgb.join(', ')}, 0.12)`);
+  }
+}
+
+function applyPageVariables(root: HTMLElement, backgroundColor: string): void {
+  const text = readableSidebarText(backgroundColor);
+  const textRgb = hexToRgb(text);
+  root.style.setProperty('--page-text', text);
+  root.style.setProperty('--page-text-2', mixHex(backgroundColor, text, 0.75));
+  root.style.setProperty('--page-text-3', mixHex(backgroundColor, text, 0.6));
+  if (textRgb) {
+    root.style.setProperty('--page-border', `rgba(${textRgb.join(', ')}, 0.14)`);
+    root.style.setProperty('--bg-pattern-line', `rgba(${textRgb.join(', ')}, 0.1)`);
   }
 }
 
@@ -268,8 +305,19 @@ export function applyAppearance(settings: AppearanceSettings): void {
   root.dataset.theme = settings.theme;
   root.style.colorScheme = settings.theme;
 
-  if (settings.background === 'default') root.removeAttribute('data-bg');
-  else root.setAttribute('data-bg', settings.background);
+  if (settings.background === 'custom') {
+    const backgroundColor = getBackgroundColor(settings);
+    root.removeAttribute('data-bg');
+    root.style.setProperty('--bg', backgroundColor);
+    root.style.setProperty('--bg-subtle', mixHex(backgroundColor, '#000000', 0.08));
+    applyPageVariables(root, backgroundColor);
+  } else {
+    root.style.removeProperty('--bg');
+    root.style.removeProperty('--bg-subtle');
+    clearPageVariables(root);
+    if (settings.background === 'default') root.removeAttribute('data-bg');
+    else root.setAttribute('data-bg', settings.background);
+  }
   if (settings.design === 'solid') root.removeAttribute('data-design');
   else root.setAttribute('data-design', settings.design);
 
@@ -286,6 +334,9 @@ export function restoreBaseAppearance(baseTheme: Theme): void {
   root.style.colorScheme = baseTheme;
   root.removeAttribute('data-bg');
   root.removeAttribute('data-design');
+  root.style.removeProperty('--bg');
+  root.style.removeProperty('--bg-subtle');
+  clearPageVariables(root);
   clearAccentVariables(root);
   clearSidebarVariables(root);
 }

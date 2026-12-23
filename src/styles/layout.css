@@ -458,7 +458,30 @@
   background-image: var(--bg-pattern, none);
   background-size: var(--bg-pattern-size, auto);
   background-attachment: fixed;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--page-border);
+  color: var(--page-text);
+}
+
+.topbar .brand,
+.topbar .brand-name {
+  color: var(--page-text);
+}
+
+.topbar .brand-sub {
+  color: var(--page-text-3);
+}
+
+.topbar .icon-btn {
+  color: var(--page-text-2);
+}
+
+.topbar .icon-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--page-text) 12%, transparent);
+  color: var(--page-text);
+}
+
+.topbar .theme-toggle {
+  border-color: var(--page-border);
 }
 
 .topbar__left,
@@ -479,7 +502,7 @@
 
 .topbar__date {
   font-size: 12.5px;
-  color: var(--text-2);
+  color: var(--page-text-2);
   white-space: nowrap;
 }
 
@@ -492,7 +515,8 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   font-size: 11px;
-  color: var(--text-3);
+  color: var(--page-text-3);
+  border-color: var(--page-border);
   white-space: nowrap;
 }
 

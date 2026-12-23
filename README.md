@@ -96,7 +96,7 @@ you create the gym and owner account. There is no hard-coded login until you cre
 | Equipment | Asset registry, condition, purchase details, service intervals, maintenance history and linked expenses |
 | Reports | Cash flow, collections, membership value sold, expenses, profit/loss, methods, categories, growth, expiries, dues and attendance |
 | Reports date range | Single-calendar range picker with quick presets, month navigation, single-day selection and a two-year limit |
-| Appearance | Open **Appearance** in the sidebar under **System** (below Settings) to choose dark/light mode, a preset or custom accent colour, a page background tone, a background design and a sidebar colour. Saved per user in the browser. |
+| Appearance | Open **Appearance** in the sidebar under **System** (below Settings) to choose dark/light mode, a preset or custom accent colour, a preset or custom page background, a background design and a sidebar colour. Saved per user in the browser. |
 | Settings | Gym details, receipt prefix/footer, reminder window, users, roles/permissions, backup/restore and audit log |
 | Security | First-run owner setup, bcrypt passwords, HttpOnly session cookies, permission checks in the API, Zod validation, audit logging, strict CSP and localhost-only binding |
 
@@ -219,7 +219,7 @@ npm test
 npm run build
 ```
 
-The 38 tests cover membership date math and lifecycle, sales with partial payments, payment allocation and due limits,
+The 40 tests cover membership date math and lifecycle, sales with partial payments, payment allocation and due limits,
 idempotency, renewals, suspension/cancellation, attendance, actual-cash reporting, persistence, backup/restore, member
 photos, users/roles, last-owner protection, staff and trainer salary linkage, maintenance expenses, personal appearance
 preferences and CSP-safe Zod validation.

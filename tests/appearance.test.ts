@@ -4,6 +4,7 @@ import {
   applyAppearance,
   defaultAppearance,
   getAccentColor,
+  getBackgroundColor,
   getSidebarColor,
   mixHex,
   normalizeAppearance,
@@ -48,6 +49,7 @@ describe('personal appearance preferences', () => {
           accent: 'violet',
           customAccent: '#ABCDEF',
           background: 'ocean',
+          customBackground: '#AABBCC',
           design: 'grid',
           sidebar: 'forest',
           customSidebar: '#112233'
@@ -59,6 +61,7 @@ describe('personal appearance preferences', () => {
       accent: 'violet',
       customAccent: '#abcdef',
       background: 'ocean',
+      customBackground: '#aabbcc',
       design: 'grid',
       sidebar: 'forest',
       customSidebar: '#112233'
@@ -102,6 +105,17 @@ describe('personal appearance preferences', () => {
     ).toBe('#102030');
   });
 
+  it('resolves custom page background colours', () => {
+    expect(getBackgroundColor(defaultAppearance('light'))).toBe('#f3f4f6');
+    expect(
+      getBackgroundColor({
+        ...defaultAppearance('dark'),
+        background: 'custom',
+        customBackground: '#FF8800'
+      })
+    ).toBe('#ff8800');
+  });
+
   it('keeps a separate storage key for each user', () => {
     expect(appearanceStorageKey('user-a')).toBe('gymflow.appearance.user-a');
     expect(appearanceStorageKey('user-a')).not.toBe(appearanceStorageKey('user-b'));
@@ -120,6 +134,7 @@ describe('personal appearance preferences', () => {
       accent: 'violet',
       customAccent: '#ff8800',
       background: 'ocean',
+      customBackground: '#111318',
       design: 'glow',
       sidebar: 'classic',
       customSidebar: '#191c23'
@@ -164,6 +179,29 @@ describe('personal appearance preferences', () => {
     expect(properties.get('--sidebar-text')).toBe('#161a21');
   });
 
+  it('applies a custom page background and clears it for presets', () => {
+    const { properties, attributes } = fakeDocument();
+    applyAppearance({
+      ...defaultAppearance('dark'),
+      background: 'custom',
+      customBackground: '#f0f0f0'
+    });
+    expect(attributes.has('data-bg')).toBe(false);
+    expect(properties.get('--bg')).toBe('#f0f0f0');
+    expect(properties.get('--page-text')).toBe('#161a21');
+    expect(properties.get('--page-text-2')).toBeTruthy();
+    expect(properties.get('--page-border')).toMatch(/^rgba\(/);
+    expect(properties.get('--bg-pattern-line')).toMatch(/^rgba\(/);
+
+    applyAppearance({
+      ...defaultAppearance('dark'),
+      background: 'ocean'
+    });
+    expect(properties.has('--bg')).toBe(false);
+    expect(properties.has('--page-text')).toBe(false);
+    expect(attributes.get('data-bg')).toBe('ocean');
+  });
+
   it('restores the base login theme when a user appearance is removed', () => {
     const { root, properties, attributes } = fakeDocument();
     applyAppearance({
@@ -171,6 +209,7 @@ describe('personal appearance preferences', () => {
       accent: 'rose',
       customAccent: '#ff8800',
       background: 'plum',
+      customBackground: '#111318',
       design: 'dots',
       sidebar: 'ocean',
       customSidebar: '#191c23'

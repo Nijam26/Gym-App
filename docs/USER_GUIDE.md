@@ -65,7 +65,9 @@ selected controls, links, focus rings and charts.
 
 ### Background
 
-Choose a page background tone: Classic, Ocean, Forest, Sand or Plum.
+Choose a page background tone: Classic, Ocean, Forest, Sand or Plum. You can also use **Pick a custom background color**
+to choose any color. Top bar, page headings, tabs and back links automatically adjust their text contrast for the
+backdrop; cards keep their own readable theme.
 
 ### Background design
 

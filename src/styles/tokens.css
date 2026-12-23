@@ -57,6 +57,10 @@
   --sidebar-w: 248px;
   --input-bg: #15181f;
   --bg-pattern-line: rgba(255, 255, 255, 0.09);
+  --page-text: var(--text);
+  --page-text-2: var(--text-2);
+  --page-text-3: var(--text-3);
+  --page-border: var(--border);
 }
 
 [data-theme='light'] {

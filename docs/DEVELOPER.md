@@ -348,7 +348,7 @@ The per-user appearance includes:
 
 - mode (`dark` / `light`);
 - accent preset or custom accent;
-- background tone (`data-bg`);
+- background tone (`data-bg`) or custom background color;
 - background design (`data-design`).
 - sidebar tone preset or custom sidebar color.
 
@@ -359,6 +359,11 @@ Lime accent uses the design tokens in `src/styles/tokens.css`.
 Sidebar presets provide separate dark and light values. `applyAppearance` sets the sidebar background plus contrast-aware
 sidebar text, muted, hover, active, border and avatar variables. Custom sidebar colors are checked for contrast
 automatically. The supporting fallback values live in `src/styles/tokens.css`.
+
+Custom page backgrounds are applied as inline `--bg` and `--bg-subtle` variables. Their backdrop text, secondary text,
+borders and pattern line colors are computed automatically and applied as `--page-text`, `--page-text-2`,
+`--page-text-3`, `--page-border` and `--bg-pattern-line`. Page headers, tabs, the top bar and back links use those page
+variables; cards continue to use the normal theme variables.
 
 When the authenticated provider unmounts (sign-out or navigation to the login branch), it removes per-user accents and
 background attributes and restores the base theme. `useChartColors` reads the active appearance theme/accent so charts

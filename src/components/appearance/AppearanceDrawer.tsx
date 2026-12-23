@@ -101,7 +101,7 @@ export function AppearanceDrawer({ open, onClose }: { open: boolean; onClose: ()
           <section className="appearance-section">
             <div className="appearance-section__heading">
               <h3 className="appearance-section__title">Background</h3>
-              <p>Change the page backdrop while keeping cards easy to read.</p>
+              <p>Change the page backdrop while keeping cards easy to read. Custom colors adjust backdrop text for contrast.</p>
             </div>
             <div className="appearance-backgrounds" role="group" aria-label="Page background">
               {BACKGROUND_PRESETS.map((preset) => (
@@ -121,7 +121,31 @@ export function AppearanceDrawer({ open, onClose }: { open: boolean; onClose: ()
                   <span className="appearance-background__label">{preset.label}</span>
                 </button>
               ))}
+              <button
+                type="button"
+                className={`appearance-background${appearance.background === 'custom' ? ' appearance-background--selected' : ''}`}
+                aria-pressed={appearance.background === 'custom'}
+                aria-label="Custom background color"
+                onClick={() => updateAppearance({ background: 'custom' })}
+              >
+                <span
+                  className="appearance-background__swatch"
+                  style={{ backgroundColor: appearance.customBackground }}
+                  aria-hidden="true"
+                />
+                <span className="appearance-background__label">Custom</span>
+              </button>
             </div>
+            <label className="appearance-custom-color">
+              <span className="appearance-custom-color__label">Pick a custom background color</span>
+              <input
+                type="color"
+                value={appearance.customBackground}
+                aria-label="Pick custom background color"
+                onChange={(event) => updateAppearance({ background: 'custom', customBackground: event.target.value })}
+              />
+              <code>{appearance.customBackground.toUpperCase()}</code>
+            </label>
           </section>
 
           <section className="appearance-section">
