@@ -77,7 +77,8 @@ The repository does not include a database. The database is created locally.
 - 42 memberships including an upcoming renewal;
 - 61 payments with partial and full payment examples;
 - 192 attendance records across recent weeks;
-- 3 trainers, 3 staff members, 6 equipment items and 21 expenses;
+- 3 trainers with monthly salaries, 3 staff members, 6 equipment items and 27 expenses including trainer and staff
+  salary payments;
 - the four starter plans plus Student Monthly and Day Pass;
 - audit history and the sample user accounts.
 

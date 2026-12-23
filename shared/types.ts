@@ -286,6 +286,7 @@ export interface TrainerView {
   phone: string;
   email: string | null;
   specialization: string;
+  salaryPaisa: number;
   hireDate: string;
   status: StaffStatus;
   notes: string | null;
@@ -306,10 +307,34 @@ export interface TrainerInput {
   phone: string;
   email?: string | null;
   specialization: string;
+  salaryPaisa: number;
   hireDate: string;
   status: StaffStatus;
   notes?: string | null;
   schedules: TrainerScheduleInput[];
+}
+
+export interface TrainerSalaryPayment {
+  id: string;
+  trainerId: string;
+  trainerName: string;
+  amountPaisa: number;
+  period: string;
+  paidAt: string;
+  method: PaymentMethod;
+  notes: string | null;
+  expenseId: string | null;
+  createdAt: string;
+  createdByName: string;
+}
+
+export interface TrainerSalaryPaymentInput {
+  trainerId: string;
+  amountPaisa: number;
+  period: string;
+  paidAt: string;
+  method: PaymentMethod;
+  notes?: string | null;
 }
 
 export interface StaffMember {

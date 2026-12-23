@@ -295,6 +295,29 @@ const MIGRATIONS: Migration[] = [
       ALTER TABLE members ADD COLUMN photo_data BLOB;
       ALTER TABLE members ADD COLUMN photo_mime TEXT;
     `
+  },
+  {
+    version: 3,
+    name: 'trainer_salaries',
+    sql: `
+      ALTER TABLE trainers ADD COLUMN salary_paisa INTEGER NOT NULL DEFAULT 0 CHECK (salary_paisa >= 0);
+
+      CREATE TABLE trainer_salary_payments (
+        id TEXT PRIMARY KEY,
+        trainer_id TEXT NOT NULL REFERENCES trainers(id),
+        amount_paisa INTEGER NOT NULL CHECK (amount_paisa > 0),
+        period TEXT NOT NULL,
+        paid_at TEXT NOT NULL,
+        method TEXT NOT NULL CHECK (method IN ('cash', 'card', 'bank', 'mobile')),
+        notes TEXT,
+        expense_id TEXT REFERENCES expenses(id),
+        created_by TEXT REFERENCES users(id),
+        created_at TEXT NOT NULL,
+        UNIQUE (trainer_id, period)
+      );
+      CREATE INDEX idx_trainer_salary_payments_trainer ON trainer_salary_payments(trainer_id);
+      CREATE INDEX idx_trainer_salary_payments_paid_at ON trainer_salary_payments(paid_at);
+    `
   }
 ];
 

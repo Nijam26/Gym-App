@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { WEEKDAYS } from '@shared/constants';
 import { isValidDateOnly } from '@shared/dates';
+import { parseTakaToPaisa, paisaToTakaInput } from '@shared/money';
 import type { TrainerInput, TrainerView } from '@shared/types';
 import { api, errorMessage } from '../../lib/api';
 import { localDateInput } from '../../lib/format';
@@ -22,6 +23,10 @@ const trainerFormSchema = z
     phone: z.string().trim().regex(phonePattern, 'Use a valid phone number'),
     email: z.string().trim().max(180).refine((value) => value === '' || emailPattern.test(value), 'Enter a valid email address'),
     specialization: z.string().trim().min(2, 'Enter a specialization').max(160, 'Specialization is too long'),
+    salary: z.string().trim().refine((value) => {
+      const parsed = parseTakaToPaisa(value);
+      return parsed !== null && parsed >= 0;
+    }, 'Enter a valid monthly salary'),
     hireDate: z.string().refine((value) => isValidDateOnly(value), 'Enter a valid hire date'),
     status: z.enum(['active', 'inactive']),
     notes: z.string().trim().max(2000, 'Notes are too long'),
@@ -64,6 +69,7 @@ function defaultsFor(trainer?: TrainerView | null): TrainerFormValues {
     phone: trainer?.phone ?? '',
     email: trainer?.email ?? '',
     specialization: trainer?.specialization ?? '',
+    salary: paisaToTakaInput(trainer?.salaryPaisa ?? 0),
     hireDate: trainer?.hireDate ?? localDateInput(),
     status: trainer?.status ?? 'active',
     notes: trainer?.notes ?? '',
@@ -110,11 +116,17 @@ export function TrainerFormDrawer({
 
   async function submit(values: TrainerFormValues) {
     setServerError(null);
+    const salaryPaisa = parseTakaToPaisa(values.salary);
+    if (salaryPaisa === null) {
+      setServerError('Enter a valid monthly salary.');
+      return;
+    }
     const input: TrainerInput = {
       fullName: values.fullName,
       phone: values.phone,
       email: values.email || null,
       specialization: values.specialization,
+      salaryPaisa,
       hireDate: values.hireDate,
       status: values.status,
       notes: values.notes || null,
@@ -156,6 +168,7 @@ export function TrainerFormDrawer({
                 {...register('specialization')}
                 error={errors.specialization?.message}
               />
+              <TextField label="Monthly salary (৳)" required inputMode="decimal" {...register('salary')} error={errors.salary?.message} />
               <TextField label="Hire date" type="date" required {...register('hireDate')} error={errors.hireDate?.message} />
               <SelectField label="Status" {...register('status')} error={errors.status?.message}>
                 <option value="active">Active</option>

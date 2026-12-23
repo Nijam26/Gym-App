@@ -232,7 +232,7 @@ The schema is created and upgraded by versioned migrations in `server/database/m
 - `membership_plans`, `member_subscriptions`;
 - `payments`, `payment_allocations`;
 - `attendance`;
-- `trainers`, `trainer_schedules`, `trainer_assignments`;
+- `trainers`, `trainer_schedules`, `trainer_assignments`, `trainer_salary_payments`;
 - `staff`, `salary_payments`;
 - `expense_categories`, `expenses`;
 - `equipment`, `equipment_maintenance`;
@@ -342,6 +342,8 @@ There are two related providers:
 2. `AppearanceProvider` — active only for authenticated users. It applies a per-user appearance preference from
    `localStorage` under `gymflow.appearance.<userId>`.
 
+The appearance drawer opens from the **Appearance** item in the sidebar's System group, below Settings.
+
 The per-user appearance includes:
 
 - mode (`dark` / `light`);
@@ -393,8 +395,8 @@ consistent.
 - requires that members, subscriptions, payments, attendance, trainers, staff, expenses and equipment are empty;
 - preserves an existing owner if users already exist, otherwise creates the demo Owner;
 - adds Manager, Receptionist and Accountant demo users if their usernames do not already exist;
-- creates 43 members, 42 subscriptions, 61 payments, 192 attendance records, 3 trainers, 3 staff, 6 equipment items and
-  21 expenses;
+- creates 43 members, 42 subscriptions, 61 payments, 192 attendance records, 3 trainers, 6 trainer salary payments,
+  3 staff, 6 equipment items and 27 expenses;
 - backdates memberships/payments/attendance relative to the current date so dashboard charts and reports have useful
   history;
 - writes the complete seed inside one transaction.
@@ -418,7 +420,7 @@ The automated suite covers service/unit and database behavior:
 - persistence, backup and restore;
 - member photos;
 - users, roles and last-owner protection;
-- payroll/maintenance expense linkage;
+- staff/trainer payroll and maintenance expense linkage;
 - appearance normalization and CSS-variable application;
 - eval-free Zod validation.
 

@@ -7,7 +7,7 @@ import { createMember } from './services/member.service';
 import { createPlan, listPlans } from './services/plan.service';
 import { createSubscription, getSubscription, suspendSubscription } from './services/subscription.service';
 import { createPayment } from './services/payment.service';
-import { createTrainer, assignMemberToTrainer } from './services/trainer.service';
+import { createTrainer, assignMemberToTrainer, payTrainerSalary } from './services/trainer.service';
 import { createStaff, paySalary } from './services/staff.service';
 import { createExpense, listExpenseCategories } from './services/expense.service';
 import { addEquipmentMaintenance, createEquipment } from './services/equipment.service';
@@ -115,6 +115,7 @@ export interface DemoSeedSummary {
     payments: number;
     attendance: number;
     trainers: number;
+    trainerSalaryPayments: number;
     staff: number;
     equipment: number;
     expenses: number;
@@ -538,6 +539,7 @@ function seedInTransaction(now: Date): DemoSeedSummary {
       phone: '01755500101',
       email: 'rahim.uddin@example.com',
       specialization: 'Strength and conditioning',
+      salaryPaisa: taka(28000),
       hireDate: toDateInput(subDays(now, 420)),
       status: 'active',
       notes: 'Certified strength coach.',
@@ -555,6 +557,7 @@ function seedInTransaction(now: Date): DemoSeedSummary {
       phone: '01755500102',
       email: 'sadia.karim@example.com',
       specialization: 'Yoga and mobility',
+      salaryPaisa: taka(22000),
       hireDate: toDateInput(subDays(now, 300)),
       status: 'active',
       notes: 'Group yoga and mobility classes.',
@@ -572,6 +575,7 @@ function seedInTransaction(now: Date): DemoSeedSummary {
       phone: '01755500103',
       email: 'tanvir.ahmed@example.com',
       specialization: 'HIIT and cardio',
+      salaryPaisa: taka(18000),
       hireDate: toDateInput(subDays(now, 180)),
       status: 'active',
       notes: 'Evening HIIT classes.',
@@ -587,7 +591,35 @@ function seedInTransaction(now: Date): DemoSeedSummary {
   for (const entry of activeEntries.slice(3, 5)) assignMemberToTrainer(sadia.id, entry.member.id, owner.id);
   for (const entry of activeEntries.slice(5, 7)) assignMemberToTrainer(tanvir.id, entry.member.id, owner.id);
 
-  // Staff and salary payments for the current and previous month.
+  // Trainer salary payments for the previous two months.
+  const trainerSalarySeeds = [
+    { trainer: rahim, method: 'bank' as const },
+    { trainer: sadia, method: 'cash' as const },
+    { trainer: tanvir, method: 'bank' as const }
+  ];
+  for (const entry of trainerSalarySeeds) {
+    for (const monthsAgo of [2, 1]) {
+      const period = addMonthsSalaryPeriod(now, monthsAgo);
+      const salaryDate = localTimestamp(
+        toDateInput(setDate(startOfMonth(subMonths(now, monthsAgo)), 28)),
+        10,
+        0
+      );
+      payTrainerSalary(
+        {
+          trainerId: entry.trainer.id,
+          amountPaisa: entry.trainer.salaryPaisa,
+          period,
+          paidAt: salaryDate,
+          method: entry.method,
+          notes: 'Monthly salary.'
+        },
+        owner.id
+      );
+    }
+  }
+
+  // Staff and salary payments for the previous two months.
   const staffSeeds = [
     { fullName: 'Nadia Karim', position: 'Manager', phone: '01755500201', email: 'nadia.karim@example.com', salary: 25000, hireDays: 500 },
     { fullName: 'Rumana Haque', position: 'Receptionist', phone: '01755500202', email: 'rumana.haque@example.com', salary: 15000, hireDays: 320 },
@@ -819,6 +851,7 @@ function seedInTransaction(now: Date): DemoSeedSummary {
       payments: count('payments'),
       attendance: count('attendance'),
       trainers: count('trainers'),
+      trainerSalaryPayments: count('trainer_salary_payments'),
       staff: count('staff'),
       equipment: count('equipment'),
       expenses: count('expenses')

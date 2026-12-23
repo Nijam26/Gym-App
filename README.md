@@ -51,8 +51,9 @@ For step-by-step setup, port options, environment variables and troubleshooting,
 ## Demo data
 
 `npm run seed:demo` adds a realistic sample dataset to an empty database: 43 members (36 active, 2 suspended,
-3 expired, 2 without a plan), memberships, partial and full payments, attendance history, trainers, staff salaries,
-expenses, equipment, maintenance records and audit history. It also creates the plan set and these logins:
+3 expired, 2 without a plan), memberships, partial and full payments, attendance history, trainers with salary
+payments, staff with salary payments, expenses, equipment, maintenance records and audit history. It also creates the
+plan set and these logins:
 
 | Role | Username | Password | Best for |
 | --- | --- | --- | --- |
@@ -89,13 +90,13 @@ you create the gym and owner account. There is no hard-coded login until you cre
 | Memberships | Start, renew, suspend, resume and cancel; overlap protection; price snapshots; upcoming periods and history |
 | Payments | Partial payments, installments, allocations across memberships, cash/card/bank/mobile methods, references, idempotent submissions and printable receipts |
 | Attendance | Fast check-in/check-out, one visit per member per day, membership warnings and date-range history |
-| Trainers | Profiles, weekly schedules, assigned members and unassignment |
+| Trainers | Profiles, weekly schedules, assigned members, monthly salary and trainer salary payments |
 | Staff | Staff records, salary payments, duplicate-month protection and automatic linked expenses |
 | Expenses | Categories, manual expenses, linked payroll/maintenance costs, filters and totals |
 | Equipment | Asset registry, condition, purchase details, service intervals, maintenance history and linked expenses |
 | Reports | Cash flow, collections, membership value sold, expenses, profit/loss, methods, categories, growth, expiries, dues and attendance |
 | Reports date range | Single-calendar range picker with quick presets, month navigation, single-day selection and a two-year limit |
-| Appearance | Personal dark/light mode, preset or custom accent colour, page background tone and background design, saved per user in the browser |
+| Appearance | Open **Appearance** in the sidebar under **System** (below Settings) to choose dark/light mode, a preset or custom accent colour, a page background tone and a background design. Saved per user in the browser. |
 | Settings | Gym details, receipt prefix/footer, reminder window, users, roles/permissions, backup/restore and audit log |
 | Security | First-run owner setup, bcrypt passwords, HttpOnly session cookies, permission checks in the API, Zod validation, audit logging, strict CSP and localhost-only binding |
 
@@ -218,10 +219,10 @@ npm test
 npm run build
 ```
 
-The 35 tests cover membership date math and lifecycle, sales with partial payments, payment allocation and due limits,
+The 36 tests cover membership date math and lifecycle, sales with partial payments, payment allocation and due limits,
 idempotency, renewals, suspension/cancellation, attendance, actual-cash reporting, persistence, backup/restore, member
-photos, users/roles, last-owner protection, expense/payroll/maintenance linkage, personal appearance preferences and
-CSP-safe Zod validation.
+photos, users/roles, last-owner protection, staff and trainer salary linkage, maintenance expenses, personal appearance
+preferences and CSP-safe Zod validation.
 
 ## Known limitations and roadmap
 

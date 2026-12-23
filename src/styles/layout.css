@@ -330,6 +330,14 @@
   color: #f2f4f7;
 }
 
+.nav-link--button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
 .nav-link--active {
   background: var(--sidebar-active);
   border-color: rgba(255, 255, 255, 0.05);
@@ -492,50 +500,6 @@
   background: var(--success);
 }
 
-.topbar-appearance {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text-2);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
-}
-
-.topbar-appearance:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-3);
-  color: var(--text);
-}
-
-.topbar-appearance:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.topbar-appearance > svg {
-  flex-shrink: 0;
-  color: var(--text-3);
-}
-
-.topbar-appearance__label {
-  line-height: 1;
-}
-
-.topbar-appearance__dot {
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--accent-soft);
-}
-
 .topbar__avatar {
   display: inline-flex;
 }
@@ -636,14 +600,6 @@
 @media (max-width: 700px) {
   .topbar__date,
   .topbar__local {
-    display: none;
-  }
-
-  .topbar-appearance {
-    padding: 0 8px;
-  }
-
-  .topbar-appearance__label {
     display: none;
   }
 

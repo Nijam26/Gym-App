@@ -44,6 +44,8 @@ import type {
   SubscriptionView,
   SuspendSubscriptionInput,
   TrainerInput,
+  TrainerSalaryPayment,
+  TrainerSalaryPaymentInput,
   TrainerView,
   UserAccount,
   UserCreateInput,
@@ -111,6 +113,8 @@ export interface GymFlowApi {
     update(id: string, input: Partial<TrainerInput>): Promise<TrainerView>;
     assign(trainerId: string, memberId: string): Promise<TrainerView>;
     unassign(assignmentId: string): Promise<void>;
+    salaries(trainerId?: string): Promise<TrainerSalaryPayment[]>;
+    paySalary(input: TrainerSalaryPaymentInput): Promise<TrainerSalaryPayment>;
   };
   staff: {
     list(): Promise<StaffMember[]>;

@@ -5,7 +5,7 @@ import { hasPermission } from '@shared/permissions';
 import { WEEKDAYS } from '@shared/constants';
 import { formatDate, formatDateTime } from '@shared/dates';
 import { formatMoney } from '@shared/money';
-import type { MemberListRow, SalaryPayment, StaffMember, TrainerView } from '@shared/types';
+import type { MemberListRow, SalaryPayment, StaffMember, TrainerSalaryPayment, TrainerView } from '@shared/types';
 import { useAsync } from '../hooks/useAsync';
 import { api, errorMessage } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -17,6 +17,7 @@ import { MemberPicker } from '../components/ui/MemberPicker';
 import { TrainerFormDrawer } from '../components/staff/TrainerFormDrawer';
 import { StaffFormDrawer } from '../components/staff/StaffFormDrawer';
 import { SalaryFormDrawer } from '../components/staff/SalaryFormDrawer';
+import { TrainerSalaryFormDrawer } from '../components/staff/TrainerSalaryFormDrawer';
 import { paymentMethodLabel } from '../lib/format';
 
 type TabKey = 'trainers' | 'staff';
@@ -35,6 +36,8 @@ export function StaffPage() {
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
   const [salaryDrawerOpen, setSalaryDrawerOpen] = useState(false);
   const [salaryStaff, setSalaryStaff] = useState<StaffMember | null>(null);
+  const [trainerSalaryDrawerOpen, setTrainerSalaryDrawerOpen] = useState(false);
+  const [trainerSalaryTrainer, setTrainerSalaryTrainer] = useState<TrainerView | null>(null);
   const [assignTrainer, setAssignTrainer] = useState<TrainerView | null>(null);
   const [assignMember, setAssignMember] = useState<MemberListRow | null>(null);
   const [assignLoading, setAssignLoading] = useState(false);
@@ -42,8 +45,12 @@ export function StaffPage() {
   const trainers = useAsync<TrainerView[]>(() => (canViewTrainers ? api().trainers.list() : Promise.resolve([])), [canViewTrainers]);
   const staff = useAsync<StaffMember[]>(() => (canViewStaff ? api().staff.list() : Promise.resolve([])), [canViewStaff]);
   const salaries = useAsync<SalaryPayment[]>(
-    () => (canViewStaff || canViewTrainers ? api().staff.salaries().catch(() => []) : Promise.resolve([])),
+    () => (canViewStaff ? api().staff.salaries().catch(() => []) : Promise.resolve([])),
     [canViewStaff]
+  );
+  const trainerSalaries = useAsync<TrainerSalaryPayment[]>(
+    () => (canViewTrainers ? api().trainers.salaries().catch(() => []) : Promise.resolve([])),
+    [canViewTrainers]
   );
 
   useEffect(() => {
@@ -88,7 +95,7 @@ export function StaffPage() {
       <PageHeader
         eyebrow="People"
         title="Trainers & staff"
-        description="Trainer profiles, weekly schedules, member assignments, staff records and salary payments."
+        description="Trainer profiles, weekly schedules, member assignments and salaries, plus staff records and payroll."
         actions={
           tab === 'trainers' && canManageTrainers ? (
             <Button
@@ -179,6 +186,10 @@ export function StaffPage() {
                         {trainer.phone}
                         {trainer.email ? ` · ${trainer.email}` : ''}
                       </div>
+                      <div className="trainer-card__salary">
+                        <span>Monthly salary</span>
+                        <strong>{formatMoney(trainer.salaryPaisa)}</strong>
+                      </div>
                     </div>
                     <StatusBadge tone={trainer.status === 'active' ? 'success' : 'neutral'}>
                       {trainer.status === 'active' ? 'Active' : 'Inactive'}
@@ -251,6 +262,18 @@ export function StaffPage() {
                         Assign member
                       </Button>
                       <Button
+                        variant="secondary"
+                        size="sm"
+                        icon={<HandCoins size={14} aria-hidden="true" />}
+                        disabled={trainer.status !== 'active'}
+                        onClick={() => {
+                          setTrainerSalaryTrainer(trainer);
+                          setTrainerSalaryDrawerOpen(true);
+                        }}
+                      >
+                        Pay salary
+                      </Button>
+                      <Button
                         variant="ghost"
                         size="sm"
                         icon={<Pencil size={13} aria-hidden="true" />}
@@ -267,6 +290,46 @@ export function StaffPage() {
               ))}
             </div>
           )}
+
+          <Card className="table-card staff-salary-card">
+            <CardHeader
+              title="Trainer salary payments"
+              description="Each payment creates a matching Trainer Salaries expense. A trainer's month can only be paid once."
+            />
+            {trainerSalaries.loading && !trainerSalaries.data ? (
+              <LoadingState label="Loading trainer salary records…" />
+            ) : (trainerSalaries.data ?? []).length === 0 ? (
+              <div className="empty-inline">No trainer salaries have been paid yet.</div>
+            ) : (
+              <div className="table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Trainer</th>
+                      <th>Month</th>
+                      <th>Paid at</th>
+                      <th>Method</th>
+                      <th className="num">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(trainerSalaries.data ?? []).slice(0, 25).map((payment) => (
+                      <tr key={payment.id}>
+                        <td>
+                          <span className="cell-primary">{payment.trainerName}</span>
+                          <span className="cell-sub">Recorded by {payment.createdByName}</span>
+                        </td>
+                        <td>{payment.period}</td>
+                        <td>{formatDateTime(payment.paidAt)}</td>
+                        <td>{paymentMethodLabel(payment.method)}</td>
+                        <td className="num cell-primary">{formatMoney(payment.amountPaisa)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
         </>
       ) : null}
 
@@ -441,6 +504,16 @@ export function StaffPage() {
         onSaved={() => {
           setSalaryDrawerOpen(false);
           salaries.reload();
+        }}
+      />
+      <TrainerSalaryFormDrawer
+        open={trainerSalaryDrawerOpen}
+        trainer={trainerSalaryTrainer}
+        trainerList={trainers.data ?? []}
+        onClose={() => setTrainerSalaryDrawerOpen(false)}
+        onSaved={() => {
+          setTrainerSalaryDrawerOpen(false);
+          trainerSalaries.reload();
         }}
       />
       <Drawer

@@ -8,6 +8,7 @@ const DEFAULT_EXPENSE_CATEGORIES = [
   'Utilities',
   'Equipment Maintenance',
   'Staff Salaries',
+  'Trainer Salaries',
   'Cleaning',
   'Supplies',
   'Marketing',

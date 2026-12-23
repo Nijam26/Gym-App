@@ -36,6 +36,7 @@ The left sidebar contains the screens your role can access:
 - Equipment
 - Reports
 - Settings — only for roles with administration permissions
+- Appearance — in the **System** group below Settings, available to every signed-in user
 
 The bottom of the sidebar shows the signed-in user and the sign-out button. On narrow windows the sidebar becomes a
 slide-out menu; open it from the menu button in the top bar and close it by clicking outside, pressing `Esc`, or using
@@ -46,13 +47,12 @@ the close button.
 From left to right the top bar contains the page menu on narrow windows, the current date, and on the right:
 
 - the **Local data** indicator;
-- the **Appearance** button;
 - a quick dark/light mode button;
 - the user avatar.
 
 ## Appearance
 
-Click **Appearance** in the top bar to open a personal appearance drawer.
+Click **Appearance** in the sidebar's **System** group, below Settings, to open a personal appearance drawer.
 
 ### Mode
 
@@ -178,15 +178,19 @@ The **Trainers & staff** page contains trainer and staff management.
 
 ### Trainers
 
-Maintain trainer profiles with contact details, specialization, hire date and status. Add weekly schedule slots and
-assign members to trainers. Members can be unassigned from a trainer.
+Maintain trainer profiles with contact details, specialization, monthly salary, hire date and status. Add weekly
+schedule slots and assign members to trainers. Members can be unassigned from a trainer.
+
+Use **Pay salary** on an active trainer card to record a monthly salary payment. Trainer salary payments appear in the
+**Trainer salary payments** card under the Trainers tab, create linked **Trainer Salaries** expenses, and cannot be
+duplicated for the same trainer and month.
 
 ### Staff
 
 Maintain staff records with position, contact details, salary and hire date. Pay a salary for a selected month and
 record the payment method. Salary payments create linked expense records automatically.
 
-The same staff/month combination cannot be paid twice.
+The same staff/month combination cannot be paid twice. Trainer salary payments follow the same rule.
 
 ## Expenses
 
@@ -194,7 +198,7 @@ Record manual operating expenses against active categories and filter them by da
 
 Some expenses are created automatically by the app:
 
-- staff salary payments create linked salary expenses;
+- staff and trainer salary payments create linked salary expenses;
 - equipment maintenance records create linked maintenance expenses.
 
 Linked expenses cannot be edited or deleted directly in the expense screen. Change the salary or maintenance record at

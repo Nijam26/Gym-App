@@ -80,7 +80,7 @@ function SidebarLink({ item, onNavigate }: { item: NavItem; onNavigate: () => vo
 export function AppShell() {
   const { user, logout } = useAuth();
   const toast = useToast();
-  const { appearance, accentColor, updateAppearance } = useAppearance();
+  const { appearance, updateAppearance } = useAppearance();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
@@ -145,14 +145,23 @@ export function AppShell() {
               ))}
             </>
           ) : null}
-          {system.length > 0 ? (
-            <>
-              <div className="sidebar__group-label">System</div>
-              {system.map((item) => (
-                <SidebarLink key={item.to} item={item} onNavigate={() => setSidebarOpen(false)} />
-              ))}
-            </>
-          ) : null}
+          <div className="sidebar__group-label">System</div>
+          {system.map((item) => (
+            <SidebarLink key={item.to} item={item} onNavigate={() => setSidebarOpen(false)} />
+          ))}
+          <button
+            type="button"
+            className={`nav-link nav-link--button${appearanceOpen ? ' nav-link--active' : ''}`}
+            aria-haspopup="dialog"
+            aria-expanded={appearanceOpen}
+            onClick={() => {
+              setSidebarOpen(false);
+              setAppearanceOpen(true);
+            }}
+          >
+            <Palette size={17} strokeWidth={2} aria-hidden="true" />
+            <span>Appearance</span>
+          </button>
         </nav>
         <div className="sidebar__footer">
           <div className="sidebar__status">
@@ -191,19 +200,6 @@ export function AppShell() {
               <span className="topbar__local-dot" aria-hidden="true" />
               Local data
             </span>
-            <button
-              type="button"
-              className="topbar-appearance"
-              aria-label="Open appearance settings"
-              aria-haspopup="dialog"
-              aria-expanded={appearanceOpen}
-              title="Appearance"
-              onClick={() => setAppearanceOpen(true)}
-            >
-              <Palette size={16} aria-hidden="true" />
-              <span className="topbar-appearance__label">Appearance</span>
-              <span className="topbar-appearance__dot" style={{ backgroundColor: accentColor }} aria-hidden="true" />
-            </button>
             <IconButton
               label={appearance.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               className="theme-toggle"

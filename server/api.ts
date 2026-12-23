@@ -27,6 +27,7 @@ import {
   roleSchema,
   roleUpdateSchema,
   salaryPaymentSchema,
+  trainerSalaryPaymentSchema,
   settingsSchema,
   setupSchema,
   staffSchema,
@@ -68,7 +69,9 @@ import { checkIn, checkOut, listAttendance } from './services/attendance.service
 import {
   assignMemberToTrainer,
   createTrainer,
+  listTrainerSalaryPayments,
   listTrainers,
+  payTrainerSalary,
   unassignMemberFromTrainer,
   updateTrainer
 } from './services/trainer.service';
@@ -383,6 +386,14 @@ export function createApiRouter(): Router {
   register('trainers:unassign', 'trainers.manage', (payload, context) => {
     const input = trainerUnassignSchema.parse(payload);
     return unassignMemberFromTrainer(input.assignmentId, userIdOf(context));
+  });
+  register('trainers:salaries', 'trainers.view', (payload) => {
+    const parsed = z.object({ trainerId: z.string().min(1).optional() }).optional().parse(payload);
+    return listTrainerSalaryPayments(parsed?.trainerId);
+  });
+  register('trainers:pay-salary', 'trainers.manage', (payload, context) => {
+    const input = trainerSalaryPaymentSchema.parse(payload);
+    return payTrainerSalary(input, userIdOf(context));
   });
 
   // --------------------------------------------------------------- staff

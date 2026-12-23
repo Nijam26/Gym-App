@@ -158,7 +158,9 @@ const webApi: GymFlowApi = {
     create: (input) => rpc('trainers:create', input),
     update: (id, input) => rpc('trainers:update', { id, input }),
     assign: (trainerId, memberId) => rpc('trainers:assign', { trainerId, memberId }),
-    unassign: (assignmentId) => rpc('trainers:unassign', { assignmentId })
+    unassign: (assignmentId) => rpc('trainers:unassign', { assignmentId }),
+    salaries: (trainerId) => rpc('trainers:salaries', trainerId ? { trainerId } : undefined),
+    paySalary: (input) => rpc('trainers:pay-salary', input)
   },
   staff: {
     list: () => rpc('staff:list'),

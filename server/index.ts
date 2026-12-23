@@ -141,6 +141,7 @@ function runDemoSeed(): void {
     console.log(`  Payments: ${summary.counts.payments}`);
     console.log(`  Attendance records: ${summary.counts.attendance}`);
     console.log(`  Trainers: ${summary.counts.trainers}`);
+    console.log(`  Trainer salary payments: ${summary.counts.trainerSalaryPayments}`);
     console.log(`  Staff: ${summary.counts.staff}`);
     console.log(`  Equipment: ${summary.counts.equipment}`);
     console.log(`  Expenses: ${summary.counts.expenses}`);

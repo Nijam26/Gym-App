@@ -227,6 +227,7 @@ const trainerBaseSchema = z.object({
   phone,
   email: optionalEmail,
   specialization: name('Specialization', 160),
+  salaryPaisa: paisa,
   hireDate: dateOnly('Hire date'),
   status: z.enum(STAFF_STATUSES),
   notes: optionalText(2000),
@@ -250,6 +251,15 @@ export const trainerAssignSchema = z.object({
 
 export const trainerUnassignSchema = z.object({
   assignmentId: id
+});
+
+export const trainerSalaryPaymentSchema = z.object({
+  trainerId: id,
+  amountPaisa: positivePaisa,
+  period,
+  paidAt: timestamp('Payment time'),
+  method: z.enum(PAYMENT_METHODS),
+  notes: optionalText(1000)
 });
 
 export const staffSchema = z.object({

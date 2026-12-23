@@ -13,6 +13,7 @@ import type {
 } from '../../shared/types';
 
 export const STAFF_SALARY_CATEGORY = 'Staff Salaries';
+export const TRAINER_SALARY_CATEGORY = 'Trainer Salaries';
 export const EQUIPMENT_MAINTENANCE_CATEGORY = 'Equipment Maintenance';
 
 interface CategoryRow {

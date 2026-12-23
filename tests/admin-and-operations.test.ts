@@ -16,6 +16,12 @@ import {
 import { createExpense, deleteExpense, listExpenseCategories, listExpenses, updateExpense } from '../server/services/expense.service';
 import { createStaff, listSalaryPayments, paySalary, updateStaff } from '../server/services/staff.service';
 import { addEquipmentMaintenance, createEquipment, listEquipment } from '../server/services/equipment.service';
+import {
+  createTrainer,
+  listTrainerSalaryPayments,
+  payTrainerSalary,
+  updateTrainer
+} from '../server/services/trainer.service';
 import { getDashboardData, getReportData } from '../server/services/report.service';
 import { getRenewalStartDate } from '../shared/membership';
 import { addDaysToDate, todayISO } from '../shared/dates';
@@ -202,6 +208,59 @@ describe('expenses, payroll and maintenance', () => {
     const dashboard = getDashboardData();
     expect(dashboard.kpis.todayCollectionPaisa).toBe(50_000);
     expect(dashboard.kpis.outstandingDuesPaisa).toBe(subscription.duePaisa);
+  });
+
+  it('pays trainer salaries and links them to Trainer Salaries expenses', () => {
+    const trainer = createTrainer(
+      {
+        fullName: 'Trainer Rahim',
+        phone: '01900000004',
+        email: null,
+        specialization: 'Strength training',
+        salaryPaisa: 2_800_000,
+        hireDate: todayISO(),
+        status: 'active',
+        notes: null,
+        schedules: []
+      },
+      owner.id
+    );
+    expect(trainer.salaryPaisa).toBe(2_800_000);
+
+    const period = todayISO().slice(0, 7);
+    const salary = payTrainerSalary(
+      {
+        trainerId: trainer.id,
+        amountPaisa: 2_800_000,
+        period,
+        paidAt: new Date().toISOString(),
+        method: 'bank'
+      },
+      owner.id
+    );
+    expect(salary.trainerName).toBe('Trainer Rahim');
+    expect(salary.expenseId).not.toBeNull();
+    expect(listTrainerSalaryPayments(trainer.id)).toHaveLength(1);
+    expect(() =>
+      payTrainerSalary(
+        {
+          trainerId: trainer.id,
+          amountPaisa: 2_800_000,
+          period,
+          paidAt: new Date().toISOString(),
+          method: 'bank'
+        },
+        owner.id
+      )
+    ).toThrow(/already been recorded/i);
+    expect(updateTrainer(trainer.id, { salaryPaisa: 3_000_000 }, owner.id).salaryPaisa).toBe(3_000_000);
+    expect(listTrainerSalaryPayments(trainer.id)[0]?.amountPaisa).toBe(2_800_000);
+
+    const expense = listExpenses().find((item) => item.id === salary.expenseId)!;
+    expect(expense.categoryName).toBe('Trainer Salaries');
+    expect(expense.sourceType).toBe('salary');
+    expect(() => updateExpense(expense.id, { description: 'Changed' }, owner.id)).toThrow(/generated from/i);
+    expect(listExpenseCategories().some((category) => category.name === 'Trainer Salaries')).toBe(true);
   });
 });
 
